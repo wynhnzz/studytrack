@@ -12,6 +12,9 @@ const sessionAge = 24 * 60 * 60;
 const secureCookie = process.env.STUDYTRACK_SECURE_COOKIE === '1' ? '; Secure' : '';
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/about', ['about.html', 'text/html; charset=utf-8']],
+  ['/about.html', ['about.html', 'text/html; charset=utf-8']],
+  ['/demo.js', ['demo.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']]
 ].map(([url, [file, mime]]) => [url, [readFileSync(resolve(root, 'frontend', file)), mime]]));
