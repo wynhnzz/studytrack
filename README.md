@@ -28,6 +28,14 @@ Buka [http://localhost:3000](http://localhost:3000), pilih **Daftar**, lalu buat
 
 Contoh alur HTTP saat menyimpan tugas. Frontend mengirim `POST /api/tasks` dengan JSON. Backend memvalidasi data, menyimpan tugas milik akun yang sedang aktif, dan mengembalikan `201 Created`. Frontend memuat ulang data dari `GET /api/dashboard` untuk menampilkan hasilnya.
 
+## Frontend Vercel (Tugas 12)
+
+Halaman `/about` memuat profil anggota kelompok dan dapat dibuka tanpa akun.
+Untuk Vercel, impor repositori dari direktori root. Konfigurasi di
+`vercel.json` menjalankan `npm run build` dan menerbitkan isi `dist/`.
+Build ini membuka Ringkasan dengan data contoh dan menyimpan perubahan
+di browser pengunjung. Jalankan `npm start` untuk memakai API dan akun lokal.
+
 ## Pengumpulan
 
 Repositori GitHub berisi folder `frontend/`, `backend/`, `package.json`, dan berkas ini. Unggah ZIP kode yang sama ke LMS. Berikan akses ke akun pemeriksa jika repositorinya privat.
