@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
-  "scripts": { "start": "node backend/server.js" }
+  "scripts": { "start": "node backend/server.js", "build": "node scripts/build.js" }
 }
