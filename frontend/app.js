@@ -1,3 +1,5 @@
+import { createDemoApi } from './demo.js';
+
 const app = document.querySelector('#app');
 const editor = document.querySelector('#editor');
 const deleteDialog = document.querySelector('#delete-dialog');
@@ -15,8 +17,10 @@ let courseFilter = '';
 let activePage;
 let toastTimer;
 let restoreFocus;
+const demoApi = document.querySelector('meta[name=studytrack-demo]') ? createDemoApi(today) : null;
 
 async function api(path, method = 'GET', data) {
+  if (demoApi) return demoApi(path, method, data);
   const response = await fetch('/api' + path, {
     method,
     ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -252,6 +256,7 @@ function authView() {
       </form>
       <p class="auth-switch">${registration ? 'Sudah punya akun?' : 'Belum punya akun?'} ${button(registration ? 'Masuk' : 'Daftar', 'switch-auth', '', 'link')}</p>
     </section>
+    <a class="about-link" href="/about">About · Tim StudyTrack</a>
   </main>`;
 }
 
@@ -378,12 +383,12 @@ function render() {
   app.innerHTML = `<div class="shell">
     <aside class="sidebar"><a class="wordmark" href="#ringkasan">StudyTrack<span>.</span></a>
       <div class="nav-caption">Ruang belajar</div>
-      <nav aria-label="Menu utama">${Object.entries(menu).map(([key, label]) => `<a href="#${key}"${key === page ? ' aria-current="page"' : ''}>${h(label)}</a>`).join('')}</nav>
-      <div class="profile"><strong>${h(user.name)}</strong>${button('Keluar', 'logout', '', 'link')}</div>
+      <nav aria-label="Menu utama">${Object.entries(menu).map(([key, label]) => `<a href="#${key}"${key === page ? ' aria-current="page"' : ''}>${h(label)}</a>`).join('')}<a href="/about">About</a></nav>
+      <div class="profile"><strong>${h(user.name)}</strong>${demoApi ? '' : button('Keluar', 'logout', '', 'link')}</div>
     </aside>
     <div class="workspace">
       <div class="topbar"><span>Ruang belajar / <strong>${h(menu[page])}</strong></span><time datetime="${today()}">${h(dateLabel(today(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</time></div>
-      <main>${views[page]()}</main>
+      <main>${demoApi ? '<p class="demo-notice">Demo frontend. Perubahan tersimpan di browser ini.</p>' : ''}${views[page]()}</main>
     </div>
   </div>`;
 }
