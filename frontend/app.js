@@ -17,7 +17,8 @@ let courseFilter = '';
 let activePage;
 let toastTimer;
 let restoreFocus;
-const demoApi = document.querySelector('meta[name=studytrack-demo]') ? createDemoApi(today) : null;
+const mode = document.querySelector('meta[name="studytrack-mode"]')?.content;
+const demoApi = mode === 'demo' ? createDemoApi(today) : null;
 
 async function api(path, method = 'GET', data) {
   if (demoApi) return demoApi(path, method, data);
