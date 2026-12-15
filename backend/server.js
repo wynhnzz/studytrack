@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { openStore } from './store.js';
+import { renderIndex, serverConfig } from '../config.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const store = openStore(resolve(process.env.STUDYTRACK_DATA || resolve(root, 'data/studytrack.json')));
+const config = serverConfig(root);
+const index = renderIndex(readFileSync(resolve(root, 'frontend/index.html'), 'utf8'), 'api');
+const store = openStore(config.dataFile);
 const sessionsByToken = new Map();
 const sessionAge = 24 * 60 * 60;
-const secureCookie = process.env.STUDYTRACK_SECURE_COOKIE === '1' ? '; Secure' : '';
+const secureCookie = config.secureCookie ? '; Secure' : '';
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/about', ['about.html', 'text/html; charset=utf-8']],
@@ -17,7 +20,10 @@ const assets = new Map([
   ['/demo.js', ['demo.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']]
-].map(([url, [file, mime]]) => [url, [readFileSync(resolve(root, 'frontend', file)), mime]]));
+].map(([url, [file, mime]]) => {
+  const body = file === 'index.html' ? index : readFileSync(resolve(root, 'frontend', file));
+  return [url, [body, mime]];
+}));
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -239,6 +245,5 @@ const server = createServer((req, res) => {
     return reply(res, 500, { error: 'Terjadi kesalahan pada server.' });
   });
 });
-const port = Number(process.env.PORT ?? 3000);
-const host = process.env.HOST ?? '127.0.0.1';
+const { host, port } = config;
 server.listen(port, host, () => console.log('StudyTrack tersedia di http://' + host + ':' + server.address().port));
